@@ -1,0 +1,2122 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Akku Mods • Admin Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0" rel="stylesheet">
+
+    <style>
+        #nl-badge, .nl-badge, [aria-label*="Netlify"], [aria-controls="nl-card"], #netlify-badge, iframe[src*="netlify"] {
+            display: none !important; visibility: hidden !important; opacity: 0 !important;
+            pointer-events: none !important; position: absolute !important; top: -9999px !important; width: 0 !important; height: 0 !important;
+        }
+
+        :root {
+            /* Google Material 3 Light Palette */
+            --bg-page: #F6F8FC;
+            --bg-surface: #FFFFFF;
+            --bg-surface-2: #F0F4F9;
+            --bg-surface-3: #E9EEF6;
+            --bg-input: #FFFFFF;
+            --border: #DADCE0;
+            --border-subtle: #E8EAED;
+
+            --text-primary: #1F1F1F;
+            --text-secondary: #444746;
+            --text-muted: #5F6368;
+
+            --g-blue: #1A73E8;
+            --g-blue-hover: #1557B0;
+            --g-blue-soft: #E8F0FE;
+            --g-blue-text: #174EA6;
+
+            --g-green: #1E8E3E;
+            --g-green-soft: #E6F4EA;
+            --g-green-text: #137333;
+
+            --g-amber: #F9AB00;
+            --g-amber-soft: #FEF7E0;
+            --g-amber-text: #B06000;
+
+            --g-red: #D93025;
+            --g-red-soft: #FCE8E6;
+            --g-red-text: #A50E0E;
+
+            --shadow-sm: 0 1px 2px rgba(60, 64, 67, 0.14), 0 1px 3px 1px rgba(60, 64, 67, 0.08);
+            --shadow-md: 0 2px 6px rgba(60, 64, 67, 0.16), 0 6px 16px rgba(60, 64, 67, 0.08);
+            --shadow-lg: 0 8px 28px rgba(60, 64, 67, 0.22);
+
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --sidebar-w: 248px;
+            --topbar-h: 64px;
+            --bottomnav-h: 72px;
+
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            color-scheme: light;
+        }
+
+        [data-theme="dark"] {
+            --bg-page: #111318;
+            --bg-surface: #1B1F27;
+            --bg-surface-2: #222731;
+            --bg-surface-3: #2A303C;
+            --bg-input: #151820;
+            --border: #333A47;
+            --border-subtle: #282E3A;
+
+            --text-primary: #E8EAED;
+            --text-secondary: #BDC1C6;
+            --text-muted: #9AA0A6;
+
+            --g-blue: #8AB4F8;
+            --g-blue-hover: #AECBFA;
+            --g-blue-soft: rgba(138, 180, 248, 0.16);
+            --g-blue-text: #A8C7FA;
+
+            --g-green: #81C995;
+            --g-green-soft: rgba(129, 201, 149, 0.15);
+            --g-green-text: #81C995;
+
+            --g-amber: #FDD663;
+            --g-amber-soft: rgba(253, 214, 99, 0.15);
+            --g-amber-text: #FDD663;
+
+            --g-red: #F28B82;
+            --g-red-soft: rgba(242, 139, 130, 0.16);
+            --g-red-text: #F28B82;
+
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.45);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
+            --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.65);
+            color-scheme: dark;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body { background: var(--bg-page); color: var(--text-primary); min-height: 100dvh; overflow-x: hidden; transition: background 0.2s, color 0.2s; }
+        input, textarea, select, button { font-family: inherit; }
+        .mono { font-family: 'Roboto Mono', monospace !important; }
+        .msi { font-family: 'Material Symbols Outlined'; font-weight: 400; font-style: normal; font-size: 20px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; user-select: none; }
+        .msi.fill { font-variation-settings: 'FILL' 1; }
+
+        /* --- SNACKBAR --- */
+        #snackbar {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+            background: #202124; color: #FFFFFF; border-radius: 10px;
+            padding: 12px 18px; font-size: 0.84rem; font-weight: 500;
+            display: flex; align-items: center; gap: 10px;
+            opacity: 0; visibility: hidden; pointer-events: none; z-index: 99999;
+            box-shadow: var(--shadow-lg); max-width: 92vw;
+            transition: opacity 0.22s, transform 0.22s;
+        }
+        [data-theme="dark"] #snackbar { background: #E8EAED; color: #1F1F1F; }
+        #snackbar.show { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+        #snackbar.error .msi { color: #F28B82; }
+        #snackbar.success .msi { color: #81C995; }
+
+        /* --- GOOGLE SIGN-IN / CONNECT SCREEN --- */
+        #login-screen {
+            position: fixed; inset: 0; z-index: 500;
+            background: var(--bg-page);
+            display: flex; align-items: center; justify-content: center;
+            padding: 20px; overflow-y: auto; transition: opacity 0.25s;
+        }
+        .login-card {
+            width: 100%; max-width: 440px;
+            background: var(--bg-surface); border: 1px solid var(--border);
+            border-radius: var(--radius-xl); padding: 32px 28px 28px;
+            box-shadow: var(--shadow-md);
+        }
+        .g-brand-lockup {
+            display: flex; align-items: center; gap: 12px; margin-bottom: 18px;
+        }
+        .g-logo-mark {
+            width: 44px; height: 44px; border-radius: 14px;
+            background: var(--g-blue-soft); color: var(--g-blue);
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+        .g-brand-text h1 { font-size: 1.32rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.3px; }
+        .g-brand-text p { font-size: 0.78rem; color: var(--text-muted); font-weight: 500; margin-top: 2px; }
+
+        .login-subtitle { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 22px; }
+
+        .field { margin-bottom: 16px; width: 100%; min-width: 0; }
+        .field label {
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 0.75rem; font-weight: 600; color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+        .field input, .field textarea, .field select {
+            width: 100%; min-width: 0; background: var(--bg-input);
+            border: 1px solid var(--border); border-radius: var(--radius-sm);
+            padding: 11px 13px; color: var(--text-primary); font-size: 0.88rem;
+            outline: none; transition: border-color 0.16s, box-shadow 0.16s;
+        }
+        .field textarea { resize: vertical; min-height: 76px; line-height: 1.5; }
+        .field input:focus, .field textarea:focus, .field select:focus {
+            border-color: var(--g-blue); box-shadow: 0 0 0 3px var(--g-blue-soft);
+        }
+        .field-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+            padding: 10px 18px; border-radius: 999px; border: 1px solid transparent;
+            font-size: 0.85rem; font-weight: 600; cursor: pointer;
+            transition: background 0.15s, box-shadow 0.15s, transform 0.12s;
+            white-space: nowrap;
+        }
+        .btn:active { transform: scale(0.98); }
+        .btn-filled { background: var(--g-blue); color: #FFFFFF; }
+        [data-theme="dark"] .btn-filled { color: #0B1220; }
+        .btn-filled:hover { background: var(--g-blue-hover); box-shadow: var(--shadow-sm); }
+        .btn-tonal { background: var(--g-blue-soft); color: var(--g-blue-text); }
+        .btn-outlined { background: transparent; border-color: var(--border); color: var(--text-primary); }
+        .btn-outlined:hover { background: var(--bg-surface-2); }
+        .btn-danger { background: var(--g-red); color: #FFFFFF; }
+        [data-theme="dark"] .btn-danger { color: #260808; }
+        .btn-danger-soft { background: var(--g-red-soft); color: var(--g-red-text); }
+        .btn-success { background: var(--g-green); color: #FFFFFF; }
+        [data-theme="dark"] .btn-success { color: #072010; }
+        .btn-block { width: 100%; padding: 12px 18px; }
+        .btn-sm { padding: 7px 13px; font-size: 0.78rem; }
+
+        .icon-btn {
+            width: 38px; height: 38px; border-radius: 50%; border: none;
+            background: transparent; color: var(--text-secondary);
+            display: inline-flex; align-items: center; justify-content: center;
+            cursor: pointer; position: relative; transition: background 0.15s; flex-shrink: 0;
+        }
+        .icon-btn:hover { background: var(--bg-surface-2); }
+        .icon-btn .badge {
+            position: absolute; top: 4px; right: 4px; min-width: 17px; height: 17px;
+            padding: 0 4px; border-radius: 999px; background: var(--g-red); color: #fff;
+            font-size: 0.62rem; font-weight: 700; display: none; align-items: center; justify-content: center;
+        }
+
+        .error-banner {
+            display: none; padding: 11px 13px; border-radius: var(--radius-sm);
+            background: var(--g-red-soft); color: var(--g-red-text);
+            font-size: 0.78rem; line-height: 1.45; margin-bottom: 14px; word-break: break-word;
+        }
+
+        .saved-box { margin-top: 20px; border-top: 1px solid var(--border-subtle); padding-top: 14px; }
+        .saved-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+        .saved-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            padding: 9px 12px; border-radius: var(--radius-sm);
+            background: var(--bg-surface-2); margin-bottom: 6px; cursor: pointer;
+            transition: background 0.15s;
+        }
+        .saved-row:hover { background: var(--bg-surface-3); }
+        .saved-host { font-size: 0.78rem; font-weight: 500; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+
+        /* --- APP SHELL (GOOGLE ADMIN CONSOLE LAYOUT) --- */
+        #app-shell { display: none; min-height: 100dvh; }
+
+        /* Top App Bar */
+        .topbar {
+            position: fixed; top: 0; left: 0; right: 0; height: var(--topbar-h); z-index: 200;
+            background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle);
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 0 16px;
+        }
+        .topbar-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+        .topbar-brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+        .topbar-logo {
+            width: 34px; height: 34px; border-radius: 10px;
+            background: var(--g-blue); color: #fff;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        [data-theme="dark"] .topbar-logo { color: #0B1220; }
+        .topbar-title-wrap { min-width: 0; }
+        .topbar-title { font-size: 1rem; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .topbar-sub { font-size: 0.68rem; font-weight: 600; color: var(--text-muted); }
+
+        .topbar-search {
+            flex: 1; max-width: 520px; position: relative; display: none;
+        }
+        .topbar-search .msi {
+            position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+            color: var(--text-muted); font-size: 20px; pointer-events: none;
+        }
+        .topbar-search input {
+            width: 100%; height: 42px; border-radius: 999px; border: 1px solid transparent;
+            background: var(--bg-surface-2); padding: 0 16px 0 44px;
+            color: var(--text-primary); font-size: 0.88rem; outline: none; transition: 0.16s;
+        }
+        .topbar-search input:focus {
+            background: var(--bg-surface); border-color: var(--g-blue); box-shadow: var(--shadow-sm);
+        }
+
+        .topbar-right { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+        .live-chip {
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 5px 11px; border-radius: 999px;
+            background: var(--g-green-soft); color: var(--g-green-text);
+            font-size: 0.72rem; font-weight: 700; margin-right: 4px;
+        }
+        .live-chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--g-green); }
+
+        /* Left Navigation Rail / Sidebar (Desktop) */
+        .sidebar {
+            position: fixed; top: var(--topbar-h); left: 0; bottom: 0; width: var(--sidebar-w);
+            background: var(--bg-surface); border-right: 1px solid var(--border-subtle);
+            padding: 14px 12px; display: none; flex-direction: column; justify-content: space-between;
+            z-index: 150;
+        }
+        .nav-list { display: flex; flex-direction: column; gap: 4px; }
+        .nav-link {
+            display: flex; align-items: center; gap: 12px;
+            padding: 11px 14px; border-radius: 999px; border: none;
+            background: transparent; color: var(--text-secondary);
+            font-size: 0.86rem; font-weight: 600; cursor: pointer; text-align: left;
+            transition: background 0.15s, color 0.15s;
+        }
+        .nav-link:hover { background: var(--bg-surface-2); }
+        .nav-link.active { background: var(--g-blue-soft); color: var(--g-blue-text); font-weight: 700; }
+        .nav-link .nav-count {
+            margin-left: auto; padding: 2px 8px; border-radius: 999px;
+            font-size: 0.7rem; font-weight: 700; background: var(--bg-surface-3); color: var(--text-secondary);
+        }
+        .nav-link.active .nav-count { background: var(--g-blue); color: #fff; }
+        [data-theme="dark"] .nav-link.active .nav-count { color: #0B1220; }
+
+        .sidebar-footer {
+            padding: 12px 14px; border-radius: var(--radius-md);
+            background: var(--bg-surface-2); font-size: 0.74rem; color: var(--text-muted);
+        }
+        .sidebar-footer b { color: var(--text-primary); display: block; margin-bottom: 2px; }
+
+        /* Main Workspace */
+        .main-content {
+            padding: calc(var(--topbar-h) + 16px) 16px calc(var(--bottomnav-h) + 28px + env(safe-area-inset-bottom));
+            max-width: 1180px; margin: 0 auto; width: 100%;
+        }
+
+        @media (min-width: 900px) {
+            .topbar-search { display: block; }
+            .mobile-search-wrap { display: none !important; }
+            .sidebar { display: flex; }
+            .bottom-nav { display: none !important; }
+            .main-content {
+                margin-left: var(--sidebar-w);
+                width: calc(100% - var(--sidebar-w));
+                padding: calc(var(--topbar-h) + 24px) 28px 40px;
+            }
+        }
+
+        .view { display: none; }
+        .view.active { display: block; animation: fadeIn 0.18s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Page Heading Row */
+        .page-head {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 12px; margin-bottom: 18px;
+        }
+        .page-head h2 { font-size: 1.38rem; font-weight: 700; letter-spacing: -0.3px; }
+        .page-head p { font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; }
+        .page-head-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        /* Pending Alert Strip */
+        .alert-strip {
+            display: none; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 12px 16px; border-radius: var(--radius-md); margin-bottom: 16px;
+            background: var(--g-amber-soft); border: 1px solid rgba(249, 171, 0, 0.45);
+            color: var(--g-amber-text); font-size: 0.84rem; font-weight: 600;
+        }
+        .alert-strip.show { display: flex; }
+        .alert-strip-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+
+        /* KPI Summary Cards */
+        .kpi-grid {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+            margin-bottom: 18px;
+        }
+        @media (min-width: 640px) { .kpi-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+        .kpi-card {
+            background: var(--bg-surface); border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg); padding: 14px 16px;
+            cursor: pointer; transition: border-color 0.16s, box-shadow 0.16s, transform 0.12s;
+        }
+        .kpi-card:hover { border-color: var(--border); box-shadow: var(--shadow-sm); }
+        .kpi-card:active { transform: scale(0.98); }
+        .kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+        .kpi-label { font-size: 0.72rem; font-weight: 600; color: var(--text-muted); }
+        .kpi-ico { width: 28px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .kpi-ico.blue { background: var(--g-blue-soft); color: var(--g-blue); }
+        .kpi-ico.amber { background: var(--g-amber-soft); color: var(--g-amber-text); }
+        .kpi-ico.green { background: var(--g-green-soft); color: var(--g-green); }
+        .kpi-ico.red { background: var(--g-red-soft); color: var(--g-red); }
+        .kpi-val { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.5px; color: var(--text-primary); }
+
+        /* Filter & Search Surface Card */
+        .console-card {
+            background: var(--bg-surface); border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-sm);
+        }
+        .console-toolbar {
+            padding: 12px 16px; border-bottom: 1px solid var(--border-subtle);
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+        }
+        .mobile-search-wrap { position: relative; width: 100%; }
+        .mobile-search-wrap .msi { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 19px; }
+        .mobile-search-wrap input {
+            width: 100%; height: 40px; border-radius: 999px; border: 1px solid var(--border);
+            background: var(--bg-surface-2); padding: 0 14px 0 38px;
+            color: var(--text-primary); font-size: 0.85rem; outline: none;
+        }
+        .mobile-search-wrap input:focus { background: var(--bg-surface); border-color: var(--g-blue); }
+
+        .chips-row { display: flex; align-items: center; gap: 6px; overflow-x: auto; max-width: 100%; padding-bottom: 2px; }
+        .chip {
+            padding: 6px 13px; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--bg-surface); color: var(--text-secondary);
+            font-size: 0.76rem; font-weight: 600; cursor: pointer; white-space: nowrap; transition: 0.14s;
+        }
+        .chip:hover { background: var(--bg-surface-2); }
+        .chip.active { background: var(--g-blue-soft); border-color: var(--g-blue); color: var(--g-blue-text); font-weight: 700; }
+
+        .sort-select {
+            height: 34px; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--bg-surface); color: var(--text-primary);
+            padding: 0 10px; font-size: 0.76rem; font-weight: 600; outline: none; cursor: pointer;
+        }
+
+        /* Device Rows (Google Material Table / Expandable List) */
+        .device-row {
+            border-bottom: 1px solid var(--border-subtle);
+            transition: background 0.12s; contain: content;
+        }
+        .device-row:last-child { border-bottom: none; }
+        .device-row:hover { background: var(--bg-surface-2); }
+        .device-row.is-pending { border-left: 3px solid var(--g-amber); }
+
+        .device-summary {
+            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            padding: 13px 16px; cursor: pointer; user-select: none;
+        }
+        .device-main { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+        .device-avatar {
+            width: 38px; height: 38px; border-radius: 12px;
+            background: var(--bg-surface-2); color: var(--text-secondary);
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .device-row.is-pending .device-avatar { background: var(--g-amber-soft); color: var(--g-amber-text); }
+        .device-info { min-width: 0; flex: 1; }
+        .device-title-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .device-model { font-size: 0.9rem; font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+        .device-id-chip {
+            font-family: 'Roboto Mono', monospace; font-size: 0.72rem; font-weight: 500;
+            color: var(--text-muted); background: var(--bg-surface-2);
+            padding: 2px 7px; border-radius: 6px;
+        }
+        .device-sub-line {
+            display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+            font-size: 0.74rem; color: var(--text-muted); margin-top: 3px;
+        }
+        .device-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+        .status-pill {
+            display: inline-flex; align-items: center; gap: 5px;
+            padding: 4px 10px; border-radius: 999px;
+            font-size: 0.7rem; font-weight: 700; letter-spacing: 0.2px; white-space: nowrap;
+        }
+        .status-pill.approved { background: var(--g-green-soft); color: var(--g-green-text); }
+        .status-pill.pending { background: var(--g-amber-soft); color: var(--g-amber-text); }
+        .status-pill.expired { background: var(--bg-surface-3); color: var(--text-secondary); }
+        .status-pill.banned { background: var(--g-red-soft); color: var(--g-red-text); }
+        .status-pill .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+        .chev-ico { color: var(--text-muted); transition: transform 0.18s; }
+        .device-row.expanded .chev-ico { transform: rotate(180deg); color: var(--g-blue); }
+
+        .device-detail {
+            display: none; padding: 0 16px 15px 16px;
+            background: var(--bg-surface-2); border-top: 1px solid var(--border-subtle);
+        }
+        .device-row.expanded .device-detail { display: block; }
+
+        .detail-grid {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+            padding: 12px 0;
+        }
+        @media (min-width: 640px) { .detail-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+        .detail-item { min-width: 0; }
+        .detail-k { font-size: 0.68rem; font-weight: 600; color: var(--text-muted); margin-bottom: 2px; }
+        .detail-v { font-size: 0.78rem; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .detail-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; border-top: 1px solid var(--border-subtle); }
+
+        /* Pagination Footer */
+        .pager-footer {
+            display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+            padding: 12px 16px; border-top: 1px solid var(--border-subtle);
+            font-size: 0.78rem; color: var(--text-muted); font-weight: 500;
+        }
+        .pager-controls { display: flex; align-items: center; gap: 6px; }
+
+        /* Settings / Form Sections */
+        .settings-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+        @media (min-width: 820px) { .settings-grid.two-col { grid-template-columns: 1fr 1fr; } }
+
+        .panel-card {
+            background: var(--bg-surface); border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-sm);
+        }
+        .panel-card-head {
+            display: flex; align-items: center; gap: 10px;
+            padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--border-subtle);
+        }
+        .panel-card-head .msi { color: var(--g-blue); font-size: 22px; }
+        .panel-card-head h3 { font-size: 1rem; font-weight: 700; }
+        .panel-card-head p { font-size: 0.76rem; color: var(--text-muted); margin-top: 1px; }
+
+        /* Material 3 Switch */
+        .switch-item {
+            display: flex; align-items: center; justify-content: space-between; gap: 14px;
+            padding: 12px 14px; border-radius: var(--radius-md);
+            background: var(--bg-surface-2); margin-bottom: 14px;
+        }
+        .switch-item.danger { background: var(--g-red-soft); }
+        .switch-title { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); }
+        .switch-desc { font-size: 0.73rem; color: var(--text-muted); margin-top: 2px; }
+
+        .m3-switch { position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; }
+        .m3-switch input { opacity: 0; width: 0; height: 0; }
+        .m3-slider {
+            position: absolute; inset: 0; border-radius: 999px; cursor: pointer;
+            background: var(--border); transition: 0.2s;
+        }
+        .m3-slider::before {
+            content: ''; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px;
+            border-radius: 50%; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.3); transition: 0.2s;
+        }
+        .m3-switch input:checked + .m3-slider { background: var(--g-blue); }
+        .m3-switch input:checked + .m3-slider::before { transform: translateX(20px); }
+        .m3-switch.danger input:checked + .m3-slider { background: var(--g-red); }
+
+        .tg-img-preview {
+            display: none; width: 100%; height: 110px; border-radius: var(--radius-md);
+            overflow: hidden; border: 1px solid var(--border); margin-top: 8px; background: var(--bg-surface-2);
+        }
+        .tg-img-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        /* Quick Expiry Pills */
+        .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .dur-pill {
+            flex: 1 1 48px; padding: 7px 6px; border-radius: 8px; text-align: center;
+            border: 1px solid var(--border); background: var(--bg-surface-2); color: var(--text-primary);
+            font-family: 'Roboto Mono', monospace; font-size: 0.75rem; font-weight: 600; cursor: pointer;
+        }
+        .dur-pill:hover { border-color: var(--g-blue); }
+        .dur-pill.picked { background: var(--g-blue); border-color: var(--g-blue); color: #FFFFFF; }
+        [data-theme="dark"] .dur-pill.picked { color: #0B1220; }
+
+        /* Bottom Navigation (Mobile Material 3) */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0; z-index: 200;
+            height: calc(var(--bottomnav-h) + env(safe-area-inset-bottom));
+            padding-bottom: env(safe-area-inset-bottom);
+            background: var(--bg-surface); border-top: 1px solid var(--border-subtle);
+            display: flex; justify-content: space-around; align-items: center;
+        }
+        .bnav-btn {
+            flex: 1; height: 100%; border: none; background: transparent;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            gap: 4px; color: var(--text-muted); font-size: 0.7rem; font-weight: 600; cursor: pointer;
+        }
+        .bnav-pill {
+            width: 56px; height: 30px; border-radius: 999px;
+            display: flex; align-items: center; justify-content: center; transition: background 0.16s;
+        }
+        .bnav-btn.active { color: var(--text-primary); font-weight: 700; }
+        .bnav-btn.active .bnav-pill { background: var(--g-blue-soft); color: var(--g-blue-text); }
+
+        /* Dialogs / Modals (Google Material 3 Dialogs) */
+        .modal-backdrop {
+            position: fixed; inset: 0; z-index: 2000;
+            background: rgba(0, 0, 0, 0.5); backdrop-filter: blur(3px);
+            display: flex; align-items: center; justify-content: center; padding: 16px;
+            opacity: 0; visibility: hidden; pointer-events: none; transition: 0.2s;
+        }
+        .modal-backdrop.open { opacity: 1; visibility: visible; pointer-events: auto; }
+        .modal-dialog {
+            width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto;
+            background: var(--bg-surface); border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl); padding: 24px;
+            box-shadow: var(--shadow-lg); transform: scale(0.95); transition: transform 0.2s;
+        }
+        .modal-backdrop.open .modal-dialog { transform: scale(1); }
+        .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+        .modal-head h3 { font-size: 1.12rem; font-weight: 700; }
+        .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+
+        .empty-box { text-align: center; padding: 48px 20px; color: var(--text-muted); }
+        .empty-box .msi { font-size: 40px; opacity: 0.55; margin-bottom: 8px; }
+        .empty-box p { font-size: 0.88rem; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div id="snackbar"><span class="msi" id="sb-ico">check_circle</span><span id="sb-msg"></span></div>
+
+    <!-- LOGIN / CONNECT SCREEN -->
+    <div id="login-screen">
+        <div class="login-card">
+            <div class="g-brand-lockup">
+                <div class="g-logo-mark"><span class="msi fill" style="font-size:24px;">admin_panel_settings</span></div>
+                <div class="g-brand-text">
+                    <h1>Akku Mods Admin</h1>
+                    <p>Swiggy Device Management Console</p>
+                </div>
+            </div>
+
+            <p class="login-subtitle">Connect your Firebase Realtime Database to manage device approvals, expiry schedules, Telegram alerts, and app updates.</p>
+
+            <div class="field">
+                <label>Firebase Realtime Database URL</label>
+                <input type="text" id="auth-url" class="mono" placeholder="https://your-project-default-rtdb.firebaseio.com" autocomplete="off" spellcheck="false">
+            </div>
+
+            <div class="field">
+                <label>Database Secret / Auth Token (Optional if public)</label>
+                <input type="password" id="auth-secret" placeholder="Leave blank if RTDB rules are public" autocomplete="off">
+            </div>
+
+            <div class="error-banner" id="login-error"></div>
+
+            <button type="button" class="btn btn-filled btn-block" id="login-btn" onclick="login()">
+                <span class="msi">login</span> Sign in to Console
+            </button>
+
+            <button type="button" class="btn btn-outlined btn-block" id="force-btn" style="display:none; margin-top:10px;" onclick="forceOpen()">
+                <span class="msi">bolt</span> Force Open with Default Schema
+            </button>
+
+            <div class="saved-box" id="saved-box" style="display:none;">
+                <div class="saved-head">
+                    <span>Recent Databases</span>
+                    <button type="button" style="border:none;background:none;color:var(--g-red);font-size:0.72rem;font-weight:700;cursor:pointer;" onclick="clearHistory()">Clear</button>
+                </div>
+                <div id="saved-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN GOOGLE CONSOLE SHELL -->
+    <div id="app-shell">
+        <!-- Top App Bar -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <div class="topbar-brand">
+                    <div class="topbar-logo"><span class="msi fill" style="font-size:20px;">admin_panel_settings</span></div>
+                    <div class="topbar-title-wrap">
+                        <div class="topbar-title">Akku Mods Admin</div>
+                        <div class="topbar-sub" id="topbar-app-sub">Swiggy Console</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="topbar-search">
+                <span class="msi">search</span>
+                <input type="text" id="search-desktop" placeholder="Search Device ID, Model, AppVersion or Expiry..." oninput="syncSearch(this.value)">
+            </div>
+
+            <div class="topbar-right">
+                <span class="live-chip" id="live-chip"><span class="dot"></span> <span id="live-txt">Connected</span></span>
+                <button type="button" class="icon-btn" id="btn-refresh" onclick="refreshDatabase()" title="Sync Database">
+                    <span class="msi" id="refresh-ico">sync</span>
+                </button>
+                <button type="button" class="icon-btn" id="btn-bell" onclick="enableBrowserNotifs(true)" title="Notifications">
+                    <span class="msi">notifications</span>
+                    <span class="badge" id="bell-badge">0</span>
+                </button>
+                <button type="button" class="icon-btn" id="btn-theme" onclick="toggleTheme()" title="Toggle Light/Dark Theme">
+                    <span class="msi" id="theme-ico">dark_mode</span>
+                </button>
+                <button type="button" class="icon-btn" onclick="logout()" title="Sign Out">
+                    <span class="msi">logout</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Left Sidebar (Desktop) -->
+        <aside class="sidebar">
+            <nav class="nav-list">
+                <button type="button" class="nav-link active" data-view="devices">
+                    <span class="msi">devices</span>
+                    <span>Devices</span>
+                    <span class="nav-count" id="nav-dev-count">0</span>
+                </button>
+                <button type="button" class="nav-link" data-view="telegram">
+                    <span class="msi">send</span>
+                    <span>Telegram Bot</span>
+                </button>
+                <button type="button" class="nav-link" data-view="settings">
+                    <span class="msi">tune</span>
+                    <span>App Status &amp; Update</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <b>Akku Mods Console</b>
+                Firebase Realtime Admin
+            </div>
+        </aside>
+
+        <!-- Workspace -->
+        <main class="main-content">
+
+            <!-- New Pending Request Banner -->
+            <div class="alert-strip" id="alert-strip">
+                <div class="alert-strip-left">
+                    <span class="msi fill">notifications_active</span>
+                    <span id="alert-strip-txt">New device approval request received.</span>
+                </div>
+                <button type="button" class="btn btn-sm btn-filled" onclick="jumpToPending()">Review</button>
+            </div>
+
+            <!-- VIEW: DEVICES -->
+            <section id="view-devices" class="view active">
+                <div class="page-head">
+                    <div>
+                        <h2>Devices</h2>
+                        <p id="devices-subtitle">Manage device approvals, expiries, and bans</p>
+                    </div>
+                    <div class="page-head-actions">
+                        <button type="button" class="btn btn-outlined btn-sm" onclick="exportCsv()">
+                            <span class="msi" style="font-size:17px;">download</span> Export CSV
+                        </button>
+                        <button type="button" class="btn btn-filled btn-sm" onclick="openAddDeviceModal()">
+                            <span class="msi" style="font-size:18px;">add</span> Add Device
+                        </button>
+                    </div>
+                </div>
+
+                <!-- KPI Strip -->
+                <div class="kpi-grid">
+                    <div class="kpi-card" onclick="setFilter('all')">
+                        <div class="kpi-top"><span class="kpi-label">Total Devices</span><span class="kpi-ico blue"><span class="msi">smartphone</span></span></div>
+                        <div class="kpi-val" id="kpi-total">0</div>
+                    </div>
+                    <div class="kpi-card" onclick="setFilter('pending')">
+                        <div class="kpi-top"><span class="kpi-label">Pending</span><span class="kpi-ico amber"><span class="msi">pending_actions</span></span></div>
+                        <div class="kpi-val" id="kpi-pending">0</div>
+                    </div>
+                    <div class="kpi-card" onclick="setFilter('approved')">
+                        <div class="kpi-top"><span class="kpi-label">Approved</span><span class="kpi-ico green"><span class="msi">verified</span></span></div>
+                        <div class="kpi-val" id="kpi-approved">0</div>
+                    </div>
+                    <div class="kpi-card" onclick="setFilter('soon')">
+                        <div class="kpi-top"><span class="kpi-label">Expiring ≤ 5d</span><span class="kpi-ico amber"><span class="msi">schedule</span></span></div>
+                        <div class="kpi-val" id="kpi-soon">0</div>
+                    </div>
+                    <div class="kpi-card" onclick="setFilter('banned')">
+                        <div class="kpi-top"><span class="kpi-label">Banned</span><span class="kpi-ico red"><span class="msi">block</span></span></div>
+                        <div class="kpi-val" id="kpi-banned">0</div>
+                    </div>
+                </div>
+
+                <!-- Main Data Surface -->
+                <div class="console-card">
+                    <div class="console-toolbar">
+                        <div class="mobile-search-wrap">
+                            <span class="msi">search</span>
+                            <input type="text" id="search-mobile" placeholder="Search Device ID, Model or Expiry..." oninput="syncSearch(this.value)">
+                        </div>
+
+                        <div class="chips-row" id="filter-chips">
+                            <button type="button" class="chip active" data-filter="all">All</button>
+                            <button type="button" class="chip" data-filter="pending">Pending</button>
+                            <button type="button" class="chip" data-filter="approved">Approved</button>
+                            <button type="button" class="chip" data-filter="soon">Expiring Soon</button>
+                            <button type="button" class="chip" data-filter="expired">Expired</button>
+                            <button type="button" class="chip" data-filter="banned">Banned</button>
+                        </div>
+
+                        <div style="display:flex; align-items:center; gap:8px; margin-left:auto;">
+                            <select class="sort-select" id="sort-select" onchange="setSort(this.value)">
+                                <option value="pending_first">Sort: Pending first</option>
+                                <option value="newest">Sort: Newest request</option>
+                                <option value="expiry_asc">Sort: Expiring soonest</option>
+                                <option value="model_asc">Sort: Model A–Z</option>
+                            </select>
+                            <button type="button" class="btn btn-outlined btn-sm" onclick="bulkDeleteExpired()" title="Remove Expired Devices">
+                                <span class="msi" style="font-size:17px;">delete_sweep</span> Clean Expired
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="devices-list"></div>
+
+                    <div class="pager-footer" id="pager-footer">
+                        <span id="pager-summary">Showing 0 devices</span>
+                        <div class="pager-controls">
+                            <button type="button" class="btn btn-outlined btn-sm" id="pg-prev" onclick="goPage(currentPage - 1)">Previous</button>
+                            <span id="pg-label" style="padding:0 6px; font-weight:700;">1 / 1</span>
+                            <button type="button" class="btn btn-outlined btn-sm" id="pg-next" onclick="goPage(currentPage + 1)">Next</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: TELEGRAM -->
+            <section id="view-telegram" class="view">
+                <div class="page-head">
+                    <div>
+                        <h2>Telegram Notifications</h2>
+                        <p>Configure your Telegram bot for real-time approval notifications</p>
+                    </div>
+                </div>
+
+                <div class="panel-card" style="max-width:640px;">
+                    <div class="panel-card-head">
+                        <span class="msi">send</span>
+                        <div>
+                            <h3>Telegram Bot Configuration</h3>
+                            <p>Synced with the <code class="mono">Telegram</code> node in Firebase</p>
+                        </div>
+                    </div>
+
+                    <div class="switch-item">
+                        <div>
+                            <div class="switch-title">Enable Telegram Alerts</div>
+                            <div class="switch-desc">Send device requests directly to your configured channel</div>
+                        </div>
+                        <label class="m3-switch">
+                            <input type="checkbox" id="tg-enabled">
+                            <span class="m3-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="field">
+                        <label>
+                            <span>Bot Token (Bot_Token)</span>
+                            <button type="button" style="border:none;background:none;color:var(--g-blue);font-size:0.72rem;font-weight:700;cursor:pointer;" onclick="toggleTokenVis()">Show / Hide</button>
+                        </label>
+                        <input type="password" id="tg-token" class="mono" placeholder="1234567890:AAF...">
+                    </div>
+
+                    <div class="field">
+                        <label>Channel ID (Channel_ID)</label>
+                        <input type="text" id="tg-channel" class="mono" placeholder="-1003719343511">
+                    </div>
+
+                    <div class="field">
+                        <label>Banner Image URL (Image_Url)</label>
+                        <input type="text" id="tg-image" class="mono" placeholder="https://..." oninput="updateTgPreview()">
+                        <div class="tg-img-preview" id="tg-img-preview">
+                            <img id="tg-img-el" alt="Telegram banner" onerror="this.parentElement.style.display='none'">
+                        </div>
+                    </div>
+
+                    <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+                        <button type="button" class="btn btn-filled" id="save-tg-btn" onclick="saveTelegram()">
+                            <span class="msi">save</span> Save Telegram Config
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW: SETTINGS (App_Status & Update) -->
+            <section id="view-settings" class="view">
+                <div class="page-head">
+                    <div>
+                        <h2>App Status &amp; Update</h2>
+                        <p>Control approval screen messaging, maintenance mode, and app updates</p>
+                    </div>
+                    <div class="page-head-actions">
+                        <button type="button" class="btn btn-outlined btn-sm" onclick="copyFullJson()">
+                            <span class="msi" style="font-size:17px;">code</span> Copy JSON
+                        </button>
+                        <button type="button" class="btn btn-outlined btn-sm" onclick="downloadJsonBackup()">
+                            <span class="msi" style="font-size:17px;">download</span> Backup JSON
+                        </button>
+                    </div>
+                </div>
+
+                <div class="settings-grid two-col">
+                    <!-- App_Status -->
+                    <div class="panel-card">
+                        <div class="panel-card-head">
+                            <span class="msi">tune</span>
+                            <div>
+                                <h3>App Status</h3>
+                                <p>Dialog text, timezone, and maintenance controls</p>
+                            </div>
+                        </div>
+
+                        <div class="field-row">
+                            <div class="field">
+                                <label>App_Name</label>
+                                <input type="text" id="cfg-app-name" placeholder="Swiggy">
+                            </div>
+                            <div class="field">
+                                <label>Timezone</label>
+                                <input type="text" id="cfg-tz" class="mono" placeholder="Asia/Kolkata">
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label>Panel_Title</label>
+                            <input type="text" id="cfg-title" placeholder="Device Approval">
+                        </div>
+
+                        <div class="field">
+                            <label>Panel_SubTitle</label>
+                            <input type="text" id="cfg-subtitle" placeholder="Your device requires one-time admin approval to continue.">
+                        </div>
+
+                        <div class="field">
+                            <label>Admin_Link</label>
+                            <input type="text" id="cfg-admin" class="mono" placeholder="https://t.me/...">
+                        </div>
+
+                        <div class="switch-item">
+                            <div>
+                                <div class="switch-title">Auto_Send_Request</div>
+                                <div class="switch-desc">Automatically send approval request on app launch</div>
+                            </div>
+                            <label class="m3-switch">
+                                <input type="checkbox" id="cfg-auto-req">
+                                <span class="m3-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="switch-item danger">
+                            <div>
+                                <div class="switch-title">Maintenance_Mode</div>
+                                <div class="switch-desc">Pause access and show maintenance message</div>
+                            </div>
+                            <label class="m3-switch danger">
+                                <input type="checkbox" id="cfg-maint-mode">
+                                <span class="m3-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="field" style="margin-bottom:0;">
+                            <label>Maintenance_Msg</label>
+                            <textarea id="cfg-maint-msg" rows="2"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Update -->
+                    <div class="panel-card">
+                        <div class="panel-card-head">
+                            <span class="msi">system_update</span>
+                            <div>
+                                <h3>App Update</h3>
+                                <p>Push optional or mandatory version updates</p>
+                            </div>
+                        </div>
+
+                        <div class="switch-item">
+                            <div>
+                                <div class="switch-title">Enabled</div>
+                                <div class="switch-desc">Show update prompt to users</div>
+                            </div>
+                            <label class="m3-switch">
+                                <input type="checkbox" id="upd-enabled">
+                                <span class="m3-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="switch-item">
+                            <div>
+                                <div class="switch-title">Force_Update</div>
+                                <div class="switch-desc">Prevent users from dismissing the update dialog</div>
+                            </div>
+                            <label class="m3-switch danger">
+                                <input type="checkbox" id="upd-force">
+                                <span class="m3-slider"></span>
+                            </label>
+                        </div>
+
+                        <div class="field-row">
+                            <div class="field">
+                                <label>Latest_Version</label>
+                                <input type="text" id="upd-ver" class="mono" placeholder="1.1">
+                            </div>
+                            <div class="field">
+                                <label>Button_Text</label>
+                                <input type="text" id="upd-btn" placeholder="Update Now">
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label>Title</label>
+                            <input type="text" id="upd-title" placeholder="Update Available">
+                        </div>
+
+                        <div class="field">
+                            <label>Message</label>
+                            <textarea id="upd-msg" rows="2"></textarea>
+                        </div>
+
+                        <div class="field" style="margin-bottom:0;">
+                            <label>Update_Url</label>
+                            <input type="text" id="upd-url" class="mono" placeholder="https://...">
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:flex; justify-content:flex-end; margin-top:16px;">
+                    <button type="button" class="btn btn-filled" id="save-settings-btn" onclick="saveSettings()">
+                        <span class="msi">save</span> Save App Status &amp; Update
+                    </button>
+                </div>
+            </section>
+        </main>
+
+        <!-- Bottom Navigation (Mobile) -->
+        <nav class="bottom-nav">
+            <button type="button" class="bnav-btn active" data-view="devices">
+                <span class="bnav-pill"><span class="msi">devices</span></span>
+                <span>Devices</span>
+            </button>
+            <button type="button" class="bnav-btn" data-view="telegram">
+                <span class="bnav-pill"><span class="msi">send</span></span>
+                <span>Telegram</span>
+            </button>
+            <button type="button" class="bnav-btn" data-view="settings">
+                <span class="bnav-pill"><span class="msi">tune</span></span>
+                <span>Settings</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- MODAL: APPROVE DEVICE (MANDATORY EXPIRY) -->
+    <div class="modal-backdrop" id="modal-approve">
+        <div class="modal-dialog">
+            <div class="modal-head">
+                <h3>Approve Device</h3>
+                <button type="button" class="icon-btn" onclick="closeModals()"><span class="msi">close</span></button>
+            </div>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:16px;">
+                Set a mandatory <code class="mono">Expiry_Date</code> to approve this device.
+            </p>
+            <div class="field">
+                <label>DeviceID</label>
+                <input type="text" id="appr-id" class="mono" readonly style="opacity:0.7;">
+            </div>
+            <div class="field">
+                <label><span>Expiry_Date (Required) *</span><span class="mono" style="font-size:0.68rem;">YYYY-MM-DD HH:mm:ss</span></label>
+                <input type="text" id="appr-exp-str" class="mono" placeholder="2027-01-25 23:59:59" oninput="syncPicker('appr-exp-str','appr-exp-pick'); clearPills('appr-pills');">
+                <input type="datetime-local" id="appr-exp-pick" step="1" class="mono" style="margin-top:8px;" onchange="syncStr('appr-exp-pick','appr-exp-str'); clearPills('appr-pills');">
+                <div class="pill-row" id="appr-pills">
+                    <button type="button" class="dur-pill" onclick="pickDur('appr',1,this)">1d</button>
+                    <button type="button" class="dur-pill" onclick="pickDur('appr',3,this)">3d</button>
+                    <button type="button" class="dur-pill" onclick="pickDur('appr',7,this)">7d</button>
+                    <button type="button" class="dur-pill" onclick="pickDur('appr',15,this)">15d</button>
+                    <button type="button" class="dur-pill" onclick="pickDur('appr',30,this)">30d</button>
+                    <button type="button" class="dur-pill" onclick="pickDur('appr',90,this)">90d</button>
+                    <button type="button" class="dur-pill" onclick="pickDur('appr',365,this)">1y</button>
+                </div>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-outlined" onclick="closeModals()">Cancel</button>
+                <button type="button" class="btn btn-success" onclick="confirmApprove()"><span class="msi" style="font-size:18px;">check</span> Approve</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD / EDIT DEVICE -->
+    <div class="modal-backdrop" id="modal-device">
+        <div class="modal-dialog">
+            <div class="modal-head">
+                <h3 id="dev-modal-title">Add Device</h3>
+                <button type="button" class="icon-btn" onclick="closeModals()"><span class="msi">close</span></button>
+            </div>
+
+            <div class="field">
+                <label>DeviceID (HWID) *</label>
+                <input type="text" id="dev-id" class="mono" placeholder="00ae970bb078003c">
+            </div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label>Model / Client Name</label>
+                    <input type="text" id="dev-model" placeholder="vivo V2420 or Client Name">
+                </div>
+                <div class="field">
+                    <label>AppVersion</label>
+                    <input type="text" id="dev-ver" class="mono" value="11.97.0">
+                </div>
+            </div>
+
+            <div class="switch-item">
+                <div>
+                    <div class="switch-title">Approved</div>
+                    <div class="switch-desc">Mandatory Expiry_Date required when enabled</div>
+                </div>
+                <label class="m3-switch">
+                    <input type="checkbox" id="dev-approved" checked onchange="updateDevExpLabel()">
+                    <span class="m3-slider"></span>
+                </label>
+            </div>
+
+            <div class="field">
+                <label><span id="dev-exp-lbl">Expiry_Date (Required) *</span><span class="mono" style="font-size:0.68rem;">YYYY-MM-DD HH:mm:ss</span></label>
+                <input type="text" id="dev-exp-str" class="mono" placeholder="2027-01-27 23:59:59" oninput="syncPicker('dev-exp-str','dev-exp-pick'); clearPills('dev-pills');">
+                <input type="datetime-local" id="dev-exp-pick" step="1" class="mono" style="margin-top:8px;" onchange="syncStr('dev-exp-pick','dev-exp-str'); clearPills('dev-pills');">
+                <div class="pill-row" id="dev-pills">
+                    <button type="button" class="dur-pill" onclick="pickDur('dev',1,this)">1d</button>
+                    <button type="button" class="dur-pill" onclick="pickDur('dev',3,this)">3d</button>
+                    <button type="button" class="dur-pill" onclick="pickDur('dev',7,this)">7d</button>
+                    <button type="button" class="dur-pill" onclick="pickDur('dev',15,this)">15d</button>
+                    <button type="button" class="dur-pill" onclick="pickDur('dev',30,this)">30d</button>
+                    <button type="button" class="dur-pill" onclick="pickDur('dev',90,this)">90d</button>
+                    <button type="button" class="dur-pill" onclick="pickDur('dev',365,this)">1y</button>
+                </div>
+            </div>
+
+            <div class="switch-item danger">
+                <div>
+                    <div class="switch-title">Banned</div>
+                    <div class="switch-desc">Suspend this device from accessing the app</div>
+                </div>
+                <label class="m3-switch danger">
+                    <input type="checkbox" id="dev-banned">
+                    <span class="m3-slider"></span>
+                </label>
+            </div>
+
+            <div class="field" style="margin-bottom:0;">
+                <label>Ban_Reason</label>
+                <input type="text" id="dev-ban-reason" placeholder="Optional ban reason">
+            </div>
+
+            <div class="modal-foot">
+                <button type="button" class="btn btn-outlined" onclick="closeModals()">Cancel</button>
+                <button type="button" class="btn btn-filled" onclick="saveDeviceModal()">Save Device</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: BAN DEVICE -->
+    <div class="modal-backdrop" id="modal-ban">
+        <div class="modal-dialog">
+            <div class="modal-head">
+                <h3 style="color:var(--g-red);">Ban Device</h3>
+                <button type="button" class="icon-btn" onclick="closeModals()"><span class="msi">close</span></button>
+            </div>
+            <div class="field">
+                <label>DeviceID</label>
+                <input type="text" id="ban-id" class="mono" readonly style="opacity:0.7;">
+            </div>
+            <div class="field" style="margin-bottom:0;">
+                <label>Ban_Reason</label>
+                <textarea id="ban-reason" rows="2" placeholder="Unauthorized activity detected on this device."></textarea>
+            </div>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-outlined" onclick="closeModals()">Cancel</button>
+                <button type="button" class="btn btn-danger" onclick="confirmBan()"><span class="msi" style="font-size:18px;">block</span> Ban Device</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIRM -->
+    <div class="modal-backdrop" id="modal-confirm">
+        <div class="modal-dialog" style="max-width:400px;">
+            <div class="modal-head" style="margin-bottom:8px;">
+                <h3 id="confirm-title">Confirm Action</h3>
+            </div>
+            <p id="confirm-msg" style="font-size:0.86rem; color:var(--text-secondary); line-height:1.5; word-break:break-word;"></p>
+            <div class="modal-foot">
+                <button type="button" class="btn btn-outlined" onclick="closeConfirm()">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirm-yes">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* --- DEFAULT SCHEMA (Matches your exact Firebase structure) --- */
+        const DEFAULT_DB = {
+            App_Status: {
+                Admin_Link: "",
+                App_Name: "Swiggy",
+                Auto_Send_Request: true,
+                Maintenance_Mode: false,
+                Maintenance_Msg: "Swiggy is currently under scheduled maintenance. Please check back shortly.",
+                Panel_SubTitle: "Your device requires one-time admin approval to continue.",
+                Panel_Title: "Device Approval",
+                Timezone: "Asia/Kolkata"
+            },
+            Devices: {},
+            Telegram: {
+                Bot_Token: "",
+                Channel_ID: "",
+                Enabled: true,
+                Image_Url: ""
+            },
+            Update: {
+                Button_Text: "Update Now",
+                Enabled: false,
+                Force_Update: false,
+                Latest_Version: "1.1",
+                Message: "A newer version of Swiggy is available with improved performance.",
+                Title: "Update Available",
+                Update_Url: ""
+            }
+        };
+
+        const STORE_URL = 'akku_gconsole_url';
+        const STORE_SEC = 'akku_gconsole_sec';
+        const STORE_CONNS = 'akku_gconsole_conns';
+        const STORE_THEME = 'akku_gconsole_theme';
+        const PAGE_SIZE = 25;
+        const POLL_CAP = 5000;
+
+        let DB_URL = '';
+        let DB_SECRET = '';
+        let DB = structuredClone(DEFAULT_DB);
+
+        let DEVICE_INDEX = [];
+        let FILTERED = [];
+        let KNOWN_IDS = new Set();
+        let lastDevCount = 0;
+
+        let currentFilter = 'all';
+        let currentSort = 'pending_first';
+        let currentQuery = '';
+        let currentPage = 1;
+        let totalPages = 1;
+
+        let activeActionId = '';
+        let isEditingDevice = false;
+        let confirmCb = null;
+        let searchTimer = null;
+        let snackTimer = null;
+        let pollTimer = null;
+
+        const $ = (id) => document.getElementById(id);
+        const getStore = (k, d = '') => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
+        const setStore = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+
+        function esc(s) {
+            return String(s ?? '')
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+
+        function cleanId(s) { return String(s ?? '').trim().replace(/[.#$\[\]\/]/g, ''); }
+
+        function sanitizeUrl(raw) {
+            if (!raw) return '';
+            let u = raw.replace(/[\s\u200B-\u200D\uFEFF"']/g, '');
+            const m = u.match(/\/database\/([a-zA-Z0-9-]+)\/data/i);
+            if (m && m[1]) return `https://${m[1]}.firebaseio.com`;
+            if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
+            u = u.replace(/^http:\/\//i, 'https://');
+            return u.split('?')[0].replace(/\/\.json$/i, '').replace(/\.json$/i, '').replace(/\/+$/, '');
+        }
+
+        function sanitizeToken(raw) { return raw ? raw.replace(/[\s\u200B-\u200D\uFEFF"']/g, '') : ''; }
+
+        function fbUrl(nodePath = '', withAuth = true) {
+            const clean = nodePath ? `/${nodePath.replace(/^\/+/, '')}` : '/';
+            const part = clean === '/' ? '/.json' : `${clean}.json`;
+            const auth = (withAuth && DB_SECRET) ? `?auth=${encodeURIComponent(DB_SECRET)}` : '';
+            return `${DB_URL}${part}${auth}`;
+        }
+
+        function snack(msg, type = 'success', icon = null) {
+            const el = $('snackbar');
+            $('sb-msg').textContent = msg;
+            $('sb-ico').textContent = icon || (type === 'success' ? 'check_circle' : 'error');
+            el.className = `show ${type}`;
+            clearTimeout(snackTimer);
+            snackTimer = setTimeout(() => el.classList.remove('show'), 2600);
+        }
+
+        function copyText(text, ev) {
+            if (ev) ev.stopPropagation();
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => snack(`Copied ${text.slice(0, 24)}`, 'success', 'content_copy')).catch(() => fallbackCopy(text));
+            } else fallbackCopy(text);
+        }
+
+        function fallbackCopy(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand('copy'); snack('Copied to clipboard', 'success', 'content_copy'); } catch { snack('Copy failed', 'error'); }
+            ta.remove();
+        }
+
+        /* --- THEME --- */
+        function applyTheme(t) {
+            document.documentElement.setAttribute('data-theme', t);
+            setStore(STORE_THEME, t);
+            const ico = $('theme-ico');
+            if (ico) ico.textContent = t === 'dark' ? 'light_mode' : 'dark_mode';
+        }
+        function toggleTheme() {
+            const cur = document.documentElement.getAttribute('data-theme') || 'light';
+            applyTheme(cur === 'dark' ? 'light' : 'dark');
+        }
+
+        /* --- MODALS --- */
+        function askConfirm(title, msg, cb) {
+            $('confirm-title').textContent = title;
+            $('confirm-msg').textContent = msg;
+            confirmCb = cb;
+            $('modal-confirm').classList.add('open');
+        }
+        function closeConfirm() { $('modal-confirm').classList.remove('open'); confirmCb = null; }
+        $('confirm-yes').addEventListener('click', async () => { const cb = confirmCb; closeConfirm(); if (cb) await cb(); });
+
+        function closeModals() { document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('open')); }
+        document.querySelectorAll('.modal-backdrop').forEach(ov => {
+            ov.addEventListener('click', (e) => {
+                if (e.target === ov) {
+                    if (ov.id === 'modal-confirm') closeConfirm();
+                    else ov.classList.remove('open');
+                }
+            });
+        });
+
+        /* --- DATE HELPERS --- */
+        const pad2 = (n) => String(n).padStart(2, '0');
+        function nowDateTimeStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
+        }
+        function offsetDateTimeStr(days) {
+            const d = new Date();
+            d.setDate(d.getDate() + days);
+            return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} 23:59:59`;
+        }
+        function parseStrictExpiry(str) {
+            if (!str || typeof str !== 'string') return null;
+            const m = str.trim().match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2}):(\d{2})$/);
+            if (!m) return null;
+            const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6]));
+            return isNaN(dt.getTime()) ? null : dt;
+        }
+        function syncPicker(strId, pickId) {
+            const m = $(strId).value.trim().match(/^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2})(?::(\d{2}))?$/);
+            if (m) $(pickId).value = `${m[1]}T${m[2]}:${m[3] || '59'}`;
+        }
+        function syncStr(pickId, strId) {
+            const v = $(pickId).value;
+            if (!v) { $(strId).value = ''; return; }
+            const [d, t] = v.split('T');
+            $(strId).value = `${d} ${t.length === 5 ? t + ':59' : t}`;
+        }
+        function clearPills(groupId) {
+            document.querySelectorAll(`#${groupId} .dur-pill`).forEach(p => p.classList.remove('picked'));
+        }
+        function pickDur(prefix, days, btn) {
+            const sId = `${prefix}-exp-str`, pId = `${prefix}-exp-pick`, gId = `${prefix}-pills`;
+            $(sId).value = offsetDateTimeStr(days);
+            syncPicker(sId, pId);
+            clearPills(gId);
+            if (btn) btn.classList.add('picked');
+        }
+
+        /* --- NOTIFICATIONS --- */
+        async function enableBrowserNotifs(test = false) {
+            if (!('Notification' in window)) return snack('Browser notifications unsupported', 'error');
+            if (Notification.permission === 'granted') {
+                if (test) {
+                    new Notification('Akku Mods Admin', { body: 'Live approval alerts are active.' });
+                    snack('Notifications active', 'success', 'notifications_active');
+                }
+                return;
+            }
+            const p = await Notification.requestPermission().catch(() => 'denied');
+            if (p === 'granted') snack('Browser notifications enabled', 'success', 'notifications_active');
+            else snack('Notification permission denied', 'error');
+        }
+
+        function fireNotif(appName, devId, model) {
+            if ('Notification' in window && Notification.permission === 'granted') {
+                try {
+                    const n = new Notification(`New Approval • ${appName}`, {
+                        body: `${model || 'Device'} (${devId})`,
+                        tag: `akku_${devId}`
+                    });
+                    n.onclick = () => { window.focus(); jumpToPending(); n.close(); };
+                } catch {}
+            }
+        }
+
+        function jumpToPending() {
+            $('alert-strip').classList.remove('show');
+            switchView('devices');
+            setFilter('pending');
+        }
+
+        /* --- SAVED CONNECTIONS --- */
+        function getSaved() { try { return JSON.parse(getStore(STORE_CONNS, '[]')) || []; } catch { return []; } }
+        function saveConn(url, secret) {
+            setStore(STORE_URL, url); setStore(STORE_SEC, secret);
+            const list = getSaved().filter(c => c.url !== url);
+            list.unshift({ url, secret });
+            if (list.length > 5) list.pop();
+            setStore(STORE_CONNS, JSON.stringify(list));
+        }
+        function renderHistory() {
+            const list = getSaved();
+            const box = $('saved-box');
+            if (!list.length) { box.style.display = 'none'; return; }
+            box.style.display = 'block';
+            $('saved-list').innerHTML = list.map((c, i) => `
+                <div class="saved-row" data-cidx="${i}">
+                    <span class="msi" style="color:var(--g-blue);font-size:18px;">database</span>
+                    <span class="saved-host mono">${esc(c.url.replace(/^https?:\/\//, ''))}</span>
+                    <button type="button" class="icon-btn" style="width:28px;height:28px;" data-didx="${i}"><span class="msi" style="font-size:17px;">close</span></button>
+                </div>
+            `).join('');
+        }
+        $('saved-list').addEventListener('click', (e) => {
+            const del = e.target.closest('[data-didx]');
+            if (del) {
+                e.stopPropagation();
+                const list = getSaved(); list.splice(Number(del.dataset.didx), 1);
+                setStore(STORE_CONNS, JSON.stringify(list)); renderHistory(); return;
+            }
+            const row = e.target.closest('[data-cidx]');
+            if (row) {
+                const c = getSaved()[Number(row.dataset.cidx)];
+                if (c) { $('auth-url').value = c.url; $('auth-secret').value = c.secret || ''; login(); }
+            }
+        });
+        function clearHistory() { setStore(STORE_CONNS, '[]'); renderHistory(); snack('Recent list cleared'); }
+
+        /* --- FIREBASE TRANSPORT --- */
+        function normalizeDB(raw) {
+            const d = (raw && typeof raw === 'object') ? raw : {};
+            return {
+                App_Status: { ...structuredClone(DEFAULT_DB.App_Status), ...(d.App_Status || {}) },
+                Devices: (d.Devices && typeof d.Devices === 'object') ? d.Devices : {},
+                Telegram: { ...structuredClone(DEFAULT_DB.Telegram), ...(d.Telegram || {}) },
+                Update: { ...structuredClone(DEFAULT_DB.Update), ...(d.Update || {}) }
+            };
+        }
+
+        async function fbWrite(nodePath, dataObj) {
+            if (!DB_URL) return false;
+            const target = fbUrl(nodePath);
+            const method = dataObj === null ? 'DELETE' : 'PUT';
+            try {
+                const opts = { method };
+                if (dataObj !== null) opts.body = JSON.stringify(dataObj);
+                const r = await fetch(target, opts);
+                if (r.ok) return true;
+            } catch {}
+            try {
+                const sep = target.includes('?') ? '&' : '?';
+                const r2 = await fetch(`${target}${sep}x-http-method-override=${method}`, {
+                    method: 'POST', body: dataObj === null ? '' : JSON.stringify(dataObj)
+                });
+                return r2.ok;
+            } catch { return false; }
+        }
+
+        async function fbPatch(nodePath, patchObj) {
+            if (!DB_URL) return false;
+            const target = fbUrl(nodePath);
+            try {
+                const r = await fetch(target, { method: 'PATCH', body: JSON.stringify(patchObj) });
+                if (r.ok) return true;
+            } catch {}
+            try {
+                const sep = target.includes('?') ? '&' : '?';
+                const r2 = await fetch(`${target}${sep}x-http-method-override=PATCH`, {
+                    method: 'POST', body: JSON.stringify(patchObj)
+                });
+                return r2.ok;
+            } catch { return false; }
+        }
+
+        async function login() {
+            const btn = $('login-btn');
+            const err = $('login-error');
+            const fbtn = $('force-btn');
+            err.style.display = 'none';
+
+            DB_URL = sanitizeUrl($('auth-url').value);
+            DB_SECRET = sanitizeToken($('auth-secret').value);
+            $('auth-url').value = DB_URL;
+            $('auth-secret').value = DB_SECRET;
+
+            if (!DB_URL) return snack('Enter your Firebase Database URL', 'error');
+
+            btn.innerHTML = '<span class="msi">hourglass_top</span> Connecting...';
+            try {
+                let res = await fetch(fbUrl('', true));
+                if ((res.status === 401 || res.status === 403) && DB_SECRET) {
+                    const pub = await fetch(fbUrl('', false));
+                    if (pub.ok) { res = pub; DB_SECRET = ''; $('auth-secret').value = ''; }
+                }
+                if (!res.ok) {
+                    const body = await res.json().catch(() => ({}));
+                    throw new Error(body.error || `HTTP ${res.status}`);
+                }
+
+                const data = await res.json();
+                DB = (data && typeof data === 'object') ? normalizeDB(data) : structuredClone(DEFAULT_DB);
+                if (!data) await fbWrite('', DB);
+
+                KNOWN_IDS = new Set(Object.keys(DB.Devices));
+                lastDevCount = KNOWN_IDS.size;
+                saveConn(DB_URL, DB_SECRET);
+                enterConsole();
+                snack('Signed in to Akku Mods Console');
+                startPolling();
+            } catch (e) {
+                btn.innerHTML = '<span class="msi">login</span> Sign in to Console';
+                err.style.display = 'block';
+                err.innerHTML = `<b>Connection failed:</b> ${esc(e.message)}. Check your Firebase URL, Secret Token, or RTDB rules.`;
+                fbtn.style.display = 'inline-flex';
+                snack('Connection failed', 'error');
+            }
+        }
+
+        async function forceOpen() {
+            DB_URL = sanitizeUrl($('auth-url').value);
+            DB_SECRET = sanitizeToken($('auth-secret').value);
+            if (!DB_URL) return snack('Enter your Firebase Database URL', 'error');
+            saveConn(DB_URL, DB_SECRET);
+            DB = structuredClone(DEFAULT_DB);
+            KNOWN_IDS = new Set();
+            lastDevCount = 0;
+            const ok = await fbWrite('', DB);
+            enterConsole();
+            snack(ok ? 'Opened & synced' : 'Opened locally (push blocked)', ok ? 'success' : 'error');
+            startPolling();
+        }
+
+        function enterConsole() {
+            const ls = $('login-screen');
+            ls.style.opacity = '0';
+            ls.style.pointerEvents = 'none';
+            setTimeout(() => {
+                ls.style.display = 'none';
+                $('app-shell').style.display = 'block';
+                loadForms();
+                rebuildIndex(true);
+            }, 220);
+        }
+
+        function startPolling() {
+            if (pollTimer) clearInterval(pollTimer);
+            if (Object.keys(DB.Devices).length > POLL_CAP) return;
+            pollTimer = setInterval(async () => {
+                if (!DB_URL || Object.keys(DB.Devices).length > POLL_CAP) return;
+                try {
+                    const r = await fetch(fbUrl('Devices'));
+                    if (!r.ok) return;
+                    const latest = await r.json() || {};
+                    const ids = Object.keys(latest);
+                    let newPend = null;
+                    for (let i = 0; i < ids.length; i++) {
+                        const id = ids[i];
+                        if (!KNOWN_IDS.has(id)) {
+                            KNOWN_IDS.add(id);
+                            const d = latest[id];
+                            if (d && d.Approved === false && d.Banned !== true) newPend = { id, d };
+                        }
+                    }
+                    if (newPend || ids.length !== lastDevCount) {
+                        DB.Devices = latest;
+                        lastDevCount = ids.length;
+                        rebuildIndex(false);
+                        if (newPend) {
+                            const app = newPend.d.AppName || DB.App_Status?.App_Name || 'Swiggy';
+                            $('alert-strip-txt').textContent = `New request: ${newPend.d.Model || 'Device'} (${newPend.id})`;
+                            $('alert-strip').classList.add('show');
+                            fireNotif(app, newPend.id, newPend.d.Model);
+                        }
+                    }
+                } catch {}
+            }, 9000);
+        }
+
+        async function refreshDatabase() {
+            const ico = $('refresh-ico');
+            ico.style.transition = 'transform 0.5s';
+            ico.style.transform = 'rotate(360deg)';
+            try {
+                const r = await fetch(fbUrl(''));
+                if (!r.ok) throw new Error();
+                DB = normalizeDB(await r.json());
+                KNOWN_IDS = new Set(Object.keys(DB.Devices));
+                lastDevCount = KNOWN_IDS.size;
+                loadForms();
+                rebuildIndex(false);
+                snack('Synced with Firebase', 'success', 'sync');
+            } catch {
+                snack('Sync failed', 'error');
+            }
+            setTimeout(() => { ico.style.transition = 'none'; ico.style.transform = 'rotate(0deg)'; }, 520);
+        }
+
+        function logout() { if (pollTimer) clearInterval(pollTimer); location.reload(); }
+
+        /* --- NAVIGATION --- */
+        function switchView(name) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            $(`view-${name}`).classList.add('active');
+            document.querySelectorAll('.nav-link, .bnav-btn').forEach(el => {
+                el.classList.toggle('active', el.dataset.view === name);
+            });
+            window.scrollTo({ top: 0, behavior: 'instant' });
+        }
+        document.querySelectorAll('.nav-link, .bnav-btn').forEach(el => {
+            el.addEventListener('click', () => switchView(el.dataset.view));
+        });
+
+        /* --- INDEXING, FILTERING, SORTING & PAGINATION --- */
+        function buildRecord(id, d, nowMs) {
+            let stId = 'pending', stCls = 'pending', stText = 'Pending';
+            let timeText = 'Awaiting approval';
+            let expMs = Infinity;
+            let expiringSoon = false;
+
+            if (d.Banned === true) {
+                stId = 'banned'; stCls = 'banned'; stText = 'Banned';
+                timeText = d.Ban_Reason || 'Suspended';
+            } else {
+                const expStr = (d.Expiry_Date || '').trim();
+                const dt = expStr ? parseStrictExpiry(expStr) : null;
+                let isExp = false;
+
+                if (dt) {
+                    expMs = dt.getTime();
+                    const diff = expMs - nowMs;
+                    if (diff <= 0) {
+                        isExp = true;
+                        const absD = Math.floor(Math.abs(diff) / 86400000);
+                        timeText = `Expired ${absD}d ago`;
+                    } else {
+                        const remD = Math.floor(diff / 86400000);
+                        const remH = Math.floor((diff % 86400000) / 3600000);
+                        timeText = remD > 0 ? `${remD}d ${remH}h left` : `${Math.max(1, remH)}h left`;
+                        if (d.Approved === true && diff <= 5 * 86400000) expiringSoon = true;
+                    }
+                } else if (d.Approved === true) {
+                    timeText = 'No expiry date';
+                }
+
+                if (d.Approved === true) {
+                    if (isExp) { stId = 'expired'; stCls = 'expired'; stText = 'Expired'; }
+                    else { stId = 'approved'; stCls = 'approved'; stText = 'Approved'; }
+                } else if (expStr) {
+                    timeText = `Exp: ${expStr.slice(0, 10)}`;
+                }
+            }
+
+            const rank = stId === 'pending' ? 0 : (stId === 'approved' ? 1 : (stId === 'expired' ? 2 : 3));
+            return {
+                id, data: d, stId, stCls, stText, timeText, expMs, expiringSoon, rank,
+                req: d.RequestedAt || '',
+                modelLower: (d.Model || '').toLowerCase(),
+                hay: `${id} ${d.Model || ''} ${d.AppName || ''} ${d.AppVersion || ''} ${d.Expiry_Date || ''} ${d.RequestedAt || ''}`.toLowerCase()
+            };
+        }
+
+        function rebuildIndex(resetPage = true) {
+            const nowMs = Date.now();
+            const devs = DB.Devices || {};
+            const ids = Object.keys(devs);
+            const arr = [];
+            let cPend = 0, cAppr = 0, cSoon = 0, cBan = 0;
+
+            for (let i = 0; i < ids.length; i++) {
+                const id = ids[i];
+                const d = devs[id];
+                if (!d || typeof d !== 'object') continue;
+                const rec = buildRecord(id, d, nowMs);
+                arr.push(rec);
+                if (rec.stId === 'pending') cPend++;
+                else if (rec.stId === 'approved') cAppr++;
+                else if (rec.stId === 'banned') cBan++;
+                if (rec.expiringSoon) cSoon++;
+            }
+
+            DEVICE_INDEX = arr;
+
+            $('kpi-total').textContent = arr.length.toLocaleString();
+            $('kpi-pending').textContent = cPend.toLocaleString();
+            $('kpi-approved').textContent = cAppr.toLocaleString();
+            $('kpi-soon').textContent = cSoon.toLocaleString();
+            $('kpi-banned').textContent = cBan.toLocaleString();
+            $('nav-dev-count').textContent = arr.length.toLocaleString();
+            $('topbar-app-sub').textContent = `${DB.App_Status?.App_Name || 'Swiggy'} Console`;
+
+            const badge = $('bell-badge');
+            if (cPend > 0) { badge.textContent = cPend > 99 ? '99+' : cPend; badge.style.display = 'flex'; }
+            else badge.style.display = 'none';
+
+            applyFilterSort(resetPage);
+        }
+
+        function applyFilterSort(resetPage = true) {
+            const q = currentQuery, f = currentFilter;
+            const out = [];
+            for (let i = 0; i < DEVICE_INDEX.length; i++) {
+                const r = DEVICE_INDEX[i];
+                if (f === 'soon') { if (!r.expiringSoon) continue; }
+                else if (f !== 'all' && r.stId !== f) continue;
+                if (q && r.hay.indexOf(q) === -1) continue;
+                out.push(r);
+            }
+
+            if (currentSort === 'pending_first') {
+                out.sort((a, b) => (a.rank - b.rank) || (b.req > a.req ? 1 : (b.req < a.req ? -1 : 0)));
+            } else if (currentSort === 'newest') {
+                out.sort((a, b) => (b.req > a.req ? 1 : (b.req < a.req ? -1 : 0)));
+            } else if (currentSort === 'expiry_asc') {
+                out.sort((a, b) => a.expMs - b.expMs);
+            } else if (currentSort === 'model_asc') {
+                out.sort((a, b) => a.modelLower.localeCompare(b.modelLower));
+            }
+
+            FILTERED = out;
+            totalPages = Math.max(1, Math.ceil(FILTERED.length / PAGE_SIZE));
+            if (resetPage || currentPage > totalPages) currentPage = 1;
+            renderPage();
+        }
+
+        function goPage(p) {
+            const next = Math.min(totalPages, Math.max(1, p));
+            if (next === currentPage) return;
+            currentPage = next;
+            renderPage();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function renderPage() {
+            const list = $('devices-list');
+            const total = FILTERED.length;
+
+            if (!total) {
+                list.innerHTML = `<div class="empty-box"><span class="msi">devices_off</span><p>No matching devices found</p></div>`;
+                $('pager-summary').textContent = 'Showing 0 devices';
+                $('pg-label').textContent = '1 / 1';
+                $('pg-prev').disabled = true;
+                $('pg-next').disabled = true;
+                return;
+            }
+
+            const start = (currentPage - 1) * PAGE_SIZE;
+            const end = Math.min(total, start + PAGE_SIZE);
+            $('pager-summary').textContent = `Showing ${start + 1}–${end} of ${total.toLocaleString()} devices`;
+            $('pg-label').textContent = `${currentPage} / ${totalPages}`;
+            $('pg-prev').disabled = currentPage <= 1;
+            $('pg-next').disabled = currentPage >= totalPages;
+
+            const html = [];
+            for (let i = start; i < end; i++) {
+                const { id, data, stId, stCls, stText, timeText, expiringSoon } = FILTERED[i];
+                const enc = encodeURIComponent(id);
+                const isPend = stId === 'pending';
+
+                const primaryBtn = (stId === 'approved')
+                    ? `<button type="button" class="btn btn-tonal btn-sm" data-act="approve" data-id="${enc}"><span class="msi" style="font-size:16px;">event</span> Expiry</button>
+                       <button type="button" class="btn btn-outlined btn-sm" data-act="revoke" data-id="${enc}"><span class="msi" style="font-size:16px;">undo</span> Revoke</button>`
+                    : `<button type="button" class="btn btn-success btn-sm" data-act="approve" data-id="${enc}"><span class="msi" style="font-size:16px;">check</span> Approve</button>`;
+
+                const banBtn = (stId === 'banned')
+                    ? `<button type="button" class="btn btn-outlined btn-sm" data-act="unban" data-id="${enc}"><span class="msi" style="font-size:16px;">lock_open</span> Unban</button>`
+                    : `<button type="button" class="btn btn-danger-soft btn-sm" data-act="ban" data-id="${enc}"><span class="msi" style="font-size:16px;">block</span> Ban</button>`;
+
+                html.push(`
+                <div class="device-row ${isPend ? 'is-pending' : ''}">
+                    <div class="device-summary" data-act="toggle">
+                        <div class="device-main">
+                            <div class="device-avatar"><span class="msi">${isPend ? 'pending_actions' : 'smartphone'}</span></div>
+                            <div class="device-info">
+                                <div class="device-title-line">
+                                    <span class="device-model">${esc(data.Model || 'Unknown Device')}</span>
+                                    <span class="device-id-chip">${esc(id)}</span>
+                                </div>
+                                <div class="device-sub-line">
+                                    <span style="${expiringSoon ? 'color:var(--g-amber-text);font-weight:700;' : ''}">${esc(timeText)}</span>
+                                    <span>•</span>
+                                    <span class="mono">v${esc(data.AppVersion || '1.0')}</span>
+                                    ${data.RequestedAt ? `<span>•</span><span>${esc(data.RequestedAt.slice(0, 10))}</span>` : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="device-right">
+                            <span class="status-pill ${stCls}"><span class="dot"></span>${stText}</span>
+                            <span class="msi chev-ico">expand_more</span>
+                        </div>
+                    </div>
+                    <div class="device-detail">
+                        <div class="detail-grid">
+                            <div class="detail-item"><div class="detail-k">Device ID</div><div class="detail-v mono">${esc(id)}</div></div>
+                            <div class="detail-item"><div class="detail-k">App &amp; Version</div><div class="detail-v">${esc(data.AppName || 'Swiggy')} v${esc(data.AppVersion || '1.0')}</div></div>
+                            <div class="detail-item"><div class="detail-k">Requested At</div><div class="detail-v mono">${esc(data.RequestedAt || '—')}</div></div>
+                            <div class="detail-item"><div class="detail-k">Expiry Date</div><div class="detail-v mono">${esc(data.Expiry_Date || 'Not set')}</div></div>
+                        </div>
+                        ${data.Ban_Reason ? `<div style="font-size:0.76rem;color:var(--g-red-text);background:var(--g-red-soft);padding:8px 12px;border-radius:8px;margin-bottom:10px;font-weight:600;">Ban Reason: ${esc(data.Ban_Reason)}</div>` : ''}
+                        <div class="detail-actions">
+                            ${primaryBtn}
+                            <button type="button" class="btn btn-outlined btn-sm" data-act="edit" data-id="${enc}"><span class="msi" style="font-size:16px;">edit</span> Edit</button>
+                            <button type="button" class="btn btn-outlined btn-sm" data-act="copy" data-id="${enc}"><span class="msi" style="font-size:16px;">content_copy</span> Copy ID</button>
+                            ${banBtn}
+                            <button type="button" class="btn btn-danger-soft btn-sm" data-act="delete" data-id="${enc}" style="margin-left:auto;"><span class="msi" style="font-size:16px;">delete</span> Delete</button>
+                        </div>
+                    </div>
+                </div>`);
+            }
+            list.innerHTML = html.join('');
+        }
+
+        function setFilter(f) {
+            currentFilter = f;
+            document.querySelectorAll('#filter-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.filter === f));
+            applyFilterSort(true);
+        }
+        $('filter-chips').addEventListener('click', (e) => {
+            const c = e.target.closest('.chip');
+            if (c) setFilter(c.dataset.filter);
+        });
+
+        function setSort(val) { currentSort = val; applyFilterSort(true); }
+
+        function syncSearch(val) {
+            if ($('search-desktop').value !== val) $('search-desktop').value = val;
+            if ($('search-mobile').value !== val) $('search-mobile').value = val;
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => { currentQuery = val.toLowerCase().trim(); applyFilterSort(true); }, 180);
+        }
+
+        $('devices-list').addEventListener('click', (e) => {
+            const el = e.target.closest('[data-act]');
+            if (!el) return;
+            const act = el.dataset.act;
+            if (act === 'toggle') { el.closest('.device-row')?.classList.toggle('expanded'); return; }
+            const id = decodeURIComponent(el.dataset.id);
+            if (act === 'copy') return copyText(id, e);
+            if (act === 'approve') return openApproveModal(id);
+            if (act === 'edit') return openEditDeviceModal(id);
+            if (act === 'revoke') return revokeDevice(id);
+            if (act === 'ban') return openBanModal(id);
+            if (act === 'unban') return unbanDevice(id);
+            if (act === 'delete') return deleteDevice(id);
+        });
+
+        /* --- APPROVE (MANDATORY EXPIRY) --- */
+        function openApproveModal(id) {
+            activeActionId = id;
+            const d = DB.Devices[id] || {};
+            $('appr-id').value = id;
+            clearPills('appr-pills');
+            if (d.Expiry_Date && parseStrictExpiry(d.Expiry_Date)) {
+                $('appr-exp-str').value = d.Expiry_Date;
+                syncPicker('appr-exp-str', 'appr-exp-pick');
+            } else {
+                const pill30 = document.querySelectorAll('#appr-pills .dur-pill')[4];
+                pickDur('appr', 30, pill30);
+            }
+            $('modal-approve').classList.add('open');
+        }
+
+        async function confirmApprove() {
+            const id = activeActionId;
+            const expStr = $('appr-exp-str').value.trim();
+            if (!expStr || !parseStrictExpiry(expStr)) {
+                return snack('Expiry_Date is required (YYYY-MM-DD HH:mm:ss)', 'error');
+            }
+            const d = DB.Devices[id];
+            if (!d) return;
+            d.Approved = true;
+            d.Banned = false;
+            d.Ban_Reason = '';
+            d.Expiry_Date = expStr;
+            const ok = await fbWrite(`Devices/${encodeURIComponent(id)}`, d);
+            closeModals();
+            rebuildIndex(false);
+            snack(ok ? `Approved ${d.Model || id}` : 'Saved locally (sync failed)', ok ? 'success' : 'error');
+        }
+
+        /* --- ADD / EDIT DEVICE --- */
+        function updateDevExpLabel() {
+            $('dev-exp-lbl').textContent = $('dev-approved').checked ? 'Expiry_Date (Required) *' : 'Expiry_Date (Optional)';
+        }
+
+        function openAddDeviceModal() {
+            isEditingDevice = false;
+            activeActionId = '';
+            $('dev-modal-title').textContent = 'Add Device';
+            $('dev-id').value = '';
+            $('dev-id').readOnly = false;
+            $('dev-id').style.opacity = '1';
+            $('dev-model').value = '';
+            $('dev-ver').value = DB.Update?.Latest_Version || '11.97.0';
+            $('dev-approved').checked = true;
+            $('dev-banned').checked = false;
+            $('dev-ban-reason').value = '';
+            updateDevExpLabel();
+            const pill30 = document.querySelectorAll('#dev-pills .dur-pill')[4];
+            pickDur('dev', 30, pill30);
+            $('modal-device').classList.add('open');
+        }
+
+        function openEditDeviceModal(id) {
+            isEditingDevice = true;
+            activeActionId = id;
+            const d = DB.Devices[id] || {};
+            $('dev-modal-title').textContent = 'Edit Device';
+            $('dev-id').value = id;
+            $('dev-id').readOnly = true;
+            $('dev-id').style.opacity = '0.7';
+            $('dev-model').value = d.Model || '';
+            $('dev-ver').value = d.AppVersion || '11.97.0';
+            $('dev-approved').checked = d.Approved === true;
+            $('dev-banned').checked = d.Banned === true;
+            $('dev-ban-reason').value = d.Ban_Reason || '';
+            $('dev-exp-str').value = d.Expiry_Date || '';
+            $('dev-exp-pick').value = '';
+            clearPills('dev-pills');
+            if (d.Expiry_Date) syncPicker('dev-exp-str', 'dev-exp-pick');
+            updateDevExpLabel();
+            $('modal-device').classList.add('open');
+        }
+
+        async function saveDeviceModal() {
+            const id = isEditingDevice ? activeActionId : cleanId($('dev-id').value);
+            if (!id) return snack('Enter a valid DeviceID', 'error');
+            const approved = $('dev-approved').checked;
+            const banned = $('dev-banned').checked;
+            const expStr = $('dev-exp-str').value.trim();
+
+            if (approved && !banned && !parseStrictExpiry(expStr)) {
+                return snack('Expiry_Date is mandatory when Approved!', 'error');
+            }
+            if (expStr && !parseStrictExpiry(expStr)) {
+                return snack('Expiry_Date must be YYYY-MM-DD HH:mm:ss', 'error');
+            }
+
+            const existing = DB.Devices[id] || {};
+            const obj = {
+                AppName: existing.AppName || DB.App_Status?.App_Name || 'Swiggy',
+                AppVersion: $('dev-ver').value.trim() || '1.0',
+                Approved: banned ? false : approved,
+                Ban_Reason: banned ? ($('dev-ban-reason').value.trim() || 'Suspended by admin.') : '',
+                Banned: banned,
+                DeviceID: id,
+                Expiry_Date: expStr,
+                Model: $('dev-model').value.trim() || 'Android Device',
+                RequestedAt: existing.RequestedAt || nowDateTimeStr()
+            };
+
+            DB.Devices[id] = obj;
+            KNOWN_IDS.add(id);
+            lastDevCount = KNOWN_IDS.size;
+            const ok = await fbWrite(`Devices/${encodeURIComponent(id)}`, obj);
+            closeModals();
+            rebuildIndex(!isEditingDevice);
+            snack(ok ? 'Device saved' : 'Saved locally (sync failed)', ok ? 'success' : 'error');
+        }
+
+        /* --- REVOKE / BAN / UNBAN / DELETE / BULK --- */
+        function revokeDevice(id) {
+            askConfirm('Revoke Approval', `Set "${id}" back to Pending (Approved: false)?`, async () => {
+                DB.Devices[id].Approved = false;
+                const ok = await fbPatch(`Devices/${encodeURIComponent(id)}`, { Approved: false });
+                rebuildIndex(false);
+                snack(ok ? 'Approval revoked' : 'Sync failed', ok ? 'success' : 'error');
+            });
+        }
+
+        function openBanModal(id) {
+            activeActionId = id;
+            $('ban-id').value = id;
+            $('ban-reason').value = DB.Devices[id]?.Ban_Reason || 'Unauthorized activity detected on this device.';
+            $('modal-ban').classList.add('open');
+        }
+
+        async function confirmBan() {
+            const id = activeActionId;
+            const reason = $('ban-reason').value.trim() || 'Unauthorized activity detected on this device.';
+            const d = DB.Devices[id];
+            if (!d) return;
+            d.Banned = true;
+            d.Approved = false;
+            d.Ban_Reason = reason;
+            const ok = await fbWrite(`Devices/${encodeURIComponent(id)}`, d);
+            closeModals();
+            rebuildIndex(false);
+            snack(ok ? `Banned ${id}` : 'Sync failed', ok ? 'success' : 'error', 'block');
+        }
+
+        function unbanDevice(id) {
+            askConfirm('Unban Device', `Remove suspension from "${id}"?`, async () => {
+                DB.Devices[id].Banned = false;
+                DB.Devices[id].Ban_Reason = '';
+                const ok = await fbPatch(`Devices/${encodeURIComponent(id)}`, { Banned: false, Ban_Reason: '' });
+                rebuildIndex(false);
+                snack(ok ? 'Device unbanned' : 'Sync failed', ok ? 'success' : 'error');
+            });
+        }
+
+        function deleteDevice(id) {
+            askConfirm('Delete Device', `Permanently delete "${id}" from Firebase?`, async () => {
+                delete DB.Devices[id];
+                KNOWN_IDS.delete(id);
+                lastDevCount = KNOWN_IDS.size;
+                let ok = await fbWrite(`Devices/${encodeURIComponent(id)}`, null);
+                if (!ok) ok = await fbPatch('Devices', { [id]: null });
+                rebuildIndex(false);
+                snack(ok ? 'Device deleted' : 'Sync failed', ok ? 'success' : 'error', 'delete');
+            });
+        }
+
+        function bulkDeleteExpired() {
+            const expired = DEVICE_INDEX.filter(r => r.stId === 'expired');
+            if (!expired.length) return snack('No expired devices found', 'error');
+            askConfirm('Clean Expired Devices', `Delete ${expired.length} expired device(s) permanently?`, async () => {
+                const patch = {};
+                expired.forEach(r => { patch[r.id] = null; delete DB.Devices[r.id]; KNOWN_IDS.delete(r.id); });
+                lastDevCount = KNOWN_IDS.size;
+                const ok = await fbPatch('Devices', patch);
+                rebuildIndex(true);
+                snack(ok ? `Deleted ${expired.length} expired device(s)` : 'Sync failed', ok ? 'success' : 'error');
+            });
+        }
+
+        /* --- TELEGRAM & SETTINGS --- */
+        function toggleTokenVis() {
+            const el = $('tg-token');
+            el.type = el.type === 'password' ? 'text' : 'password';
+        }
+
+        function updateTgPreview() {
+            const url = $('tg-image').value.trim();
+            const wrap = $('tg-img-preview');
+            if (url) { wrap.style.display = 'block'; $('tg-img-el').src = url; }
+            else wrap.style.display = 'none';
+        }
+
+        function loadForms() {
+            const s = DB.App_Status || {};
+            const tg = DB.Telegram || {};
+            const u = DB.Update || {};
+
+            $('cfg-app-name').value = s.App_Name ?? 'Swiggy';
+            $('cfg-tz').value = s.Timezone ?? 'Asia/Kolkata';
+            $('cfg-title').value = s.Panel_Title ?? 'Device Approval';
+            $('cfg-subtitle').value = s.Panel_SubTitle ?? '';
+            $('cfg-admin').value = s.Admin_Link ?? '';
+            $('cfg-auto-req').checked = s.Auto_Send_Request !== false;
+            $('cfg-maint-mode').checked = s.Maintenance_Mode === true;
+            $('cfg-maint-msg').value = s.Maintenance_Msg ?? '';
+
+            $('tg-enabled').checked = tg.Enabled !== false;
+            $('tg-token').value = tg.Bot_Token ?? '';
+            $('tg-channel').value = String(tg.Channel_ID ?? '');
+            $('tg-image').value = tg.Image_Url ?? '';
+            updateTgPreview();
+
+            $('upd-enabled').checked = u.Enabled === true;
+            $('upd-force').checked = u.Force_Update === true;
+            $('upd-ver').value = u.Latest_Version ?? '1.1';
+            $('upd-btn').value = u.Button_Text ?? 'Update Now';
+            $('upd-title').value = u.Title ?? 'Update Available';
+            $('upd-msg').value = u.Message ?? '';
+            $('upd-url').value = u.Update_Url ?? '';
+        }
+
+        async function saveTelegram() {
+            const btn = $('save-tg-btn');
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<span class="msi">hourglass_top</span> Saving...';
+            const newTg = {
+                Bot_Token: $('tg-token').value.trim(),
+                Channel_ID: $('tg-channel').value.trim(),
+                Enabled: $('tg-enabled').checked,
+                Image_Url: $('tg-image').value.trim()
+            };
+            DB.Telegram = newTg;
+            const ok = await fbWrite('Telegram', newTg);
+            btn.innerHTML = orig;
+            snack(ok ? 'Telegram config saved' : 'Sync failed', ok ? 'success' : 'error');
+        }
+
+        async function saveSettings() {
+            const btn = $('save-settings-btn');
+            const orig = btn.innerHTML;
+            btn.innerHTML = '<span class="msi">hourglass_top</span> Saving...';
+
+            const newStatus = {
+                Admin_Link: $('cfg-admin').value.trim(),
+                App_Name: $('cfg-app-name').value.trim() || 'Swiggy',
+                Auto_Send_Request: $('cfg-auto-req').checked,
+                Maintenance_Mode: $('cfg-maint-mode').checked,
+                Maintenance_Msg: $('cfg-maint-msg').value.trim(),
+                Panel_SubTitle: $('cfg-subtitle').value.trim(),
+                Panel_Title: $('cfg-title').value.trim(),
+                Timezone: $('cfg-tz').value.trim() || 'Asia/Kolkata'
+            };
+            const newUpd = {
+                Button_Text: $('upd-btn').value.trim(),
+                Enabled: $('upd-enabled').checked,
+                Force_Update: $('upd-force').checked,
+                Latest_Version: $('upd-ver').value.trim(),
+                Message: $('upd-msg').value.trim(),
+                Title: $('upd-title').value.trim(),
+                Update_Url: $('upd-url').value.trim()
+            };
+
+            DB.App_Status = newStatus;
+            DB.Update = newUpd;
+            $('topbar-app-sub').textContent = `${newStatus.App_Name} Console`;
+            const ok = await fbPatch('', { App_Status: newStatus, Update: newUpd });
+            btn.innerHTML = orig;
+            snack(ok ? 'App Status & Update saved' : 'Sync failed', ok ? 'success' : 'error');
+        }
+
+        /* --- EXPORT --- */
+        function copyFullJson() { copyText(JSON.stringify(DB, null, 2)); }
+
+        function downloadJsonBackup() {
+            const blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `akku-mods-swiggy-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            snack('JSON backup downloaded', 'success', 'download');
+        }
+
+        function exportCsv() {
+            if (!FILTERED.length) return snack('No devices to export', 'error');
+            const headers = ['DeviceID', 'Model', 'AppName', 'AppVersion', 'Status', 'Approved', 'Banned', 'Expiry_Date', 'RequestedAt', 'Ban_Reason'];
+            const rows = FILTERED.map(r => {
+                const d = r.data;
+                return [r.id, d.Model || '', d.AppName || '', d.AppVersion || '', r.stText, d.Approved, d.Banned, d.Expiry_Date || '', d.RequestedAt || '', d.Ban_Reason || '']
+                    .map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+            });
+            const blob = new Blob([[headers.join(','), ...rows].join('\n')], { type: 'text/csv' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `akku-mods-devices-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            snack(`Exported ${FILTERED.length} devices to CSV`, 'success', 'download');
+        }
+
+        /* --- INIT --- */
+        window.addEventListener('DOMContentLoaded', () => {
+            applyTheme(getStore(STORE_THEME, 'light'));
+            $('auth-url').value = getStore(STORE_URL, '');
+            $('auth-secret').value = getStore(STORE_SEC, '');
+            renderHistory();
+        });
+    </script>
+</body>
+</html>
